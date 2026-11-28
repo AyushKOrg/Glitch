@@ -11,7 +11,8 @@ HOST = "127.0.0.1"
 PORT = int(environ.get("GLITCH_BRIDGE_PORT", "8765"))
 TOKEN = environ.get("GLITCH_BRIDGE_TOKEN", "").strip()
 ROOT = Path(__file__).resolve().parent
-DEFAULT_AGENT_ROOT = ROOT if (ROOT / "main.py").exists() else ROOT.parent\nAGENT_ROOT = Path(environ.get("GLITCH_AGENT_ROOT", str(DEFAULT_AGENT_ROOT))).resolve()
+DEFAULT_AGENT_ROOT = ROOT if (ROOT / "main.py").exists() else ROOT.parent
+AGENT_ROOT = Path(environ.get("GLITCH_AGENT_ROOT", str(DEFAULT_AGENT_ROOT))).resolve()
 ALLOWED_ORIGINS = {"https://glitch-k.vercel.app", "https://glitch.vercel.app"}
 jobs = {}
 jobs_lock = threading.Lock()

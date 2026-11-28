@@ -1049,9 +1049,15 @@
         catch (error) { showToast('Image generated, but Library save failed: ' + error.message); }
         result = { ok: true, status: 200, data: { reply: 'Here is your image.\n\n[[GLITCH_IMAGE:' + media + ']]' + (libraryItem ? '\n\n[[GLITCH_LIBRARY_ITEM:' + libraryItem.id + ']]' : ''), mode: sentMode } };
       } else {
-        const creativeKind=detectChatCreativeTool(requestText);
-        if(creativeKind){const toolReply=await runChatCreativeTool(creativeKind,requestText);result={ok:true,status:200,data:{reply:toolReply,mode:sentMode}};}
-        else result = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: payload, mode: sentMode, vipPersonality: vipActive ? vipPersonality : 'default' }), signal: abortCtl.signal });
+        let desktopResult = null;
+        try { if (window.GlitchDesktopBridgeRoute) desktopResult = await window.GlitchDesktopBridgeRoute(requestText); } catch (desktopError) { desktopResult = { error: desktopError.message || 'Desktop companion failed.' }; }
+        if (desktopResult && (desktopResult.reply || desktopResult.error)) {
+          result = { ok: true, status: 200, data: { reply: desktopResult.reply || ('Desktop companion: ' + desktopResult.error), mode: sentMode } };
+        } else {
+          const creativeKind=detectChatCreativeTool(requestText);
+          if(creativeKind){const toolReply=await runChatCreativeTool(creativeKind,requestText);result={ok:true,status:200,data:{reply:toolReply,mode:sentMode}};}
+          else result = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: payload, mode: sentMode, vipPersonality: vipActive ? vipPersonality : 'default' }), signal: abortCtl.signal });
+        }
       }
       const { ok, status, data } = result;
       if (status === 401) { pending = null; await sb.auth.signOut(); return; }

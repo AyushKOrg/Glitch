@@ -6,6 +6,11 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from os import environ
 from pathlib import Path
 import json, secrets, threading, uuid, time, io, contextlib, sys
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 HOST = "127.0.0.1"
 PORT = int(environ.get("GLITCH_BRIDGE_PORT", "8765"))
@@ -35,8 +40,12 @@ def run_agent_turn(job_id, prompt):
             try: agent.init_all_mode_databases()
             except Exception: pass
             output = io.StringIO()
+            class Tee:
+                def __init__(self, real, capture): self.real, self.capture = real, capture
+                def write(self, value): self.real.write(value); self.capture.write(value); return len(value)
+                def flush(self): self.real.flush(); self.capture.flush()
             scheme = agent.get_color_scheme("default")
-            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            with contextlib.redirect_stdout(Tee(sys.__stdout__, output)), contextlib.redirect_stderr(Tee(sys.__stderr__, output)):
                 agent.process_question("Web user", scheme, prompt)
             captured = output.getvalue()
         # Extract a human-readable assistant output from the terminal transcript.

@@ -160,7 +160,7 @@
       if (op.op === 'ellipse') return 'M ' + (op.cx - op.rx) + ' ' + op.cy + ' A ' + op.rx + ' ' + op.ry + ' 0 1 0 ' + (op.cx + op.rx) + ' ' + op.cy + ' A ' + op.rx + ' ' + op.ry + ' 0 1 0 ' + (op.cx - op.rx) + ' ' + op.cy + ' Z';
       return op.d;
     }
-    function addArrow(path, color, both) {
+    function addArrow(path, color, both, parent) {
       try {
         const length = path.getTotalLength();
         function makeHead(atEnd) {
@@ -170,7 +170,7 @@
           const size = 17;
           const a = { x: end.x - size * Math.cos(angle - .48), y: end.y - size * Math.sin(angle - .48) };
           const b = { x: end.x - size * Math.cos(angle + .48), y: end.y - size * Math.sin(angle + .48) };
-          svg('path', { d: 'M ' + a.x + ' ' + a.y + ' L ' + end.x + ' ' + end.y + ' L ' + b.x + ' ' + b.y, fill: 'none', stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, layer);
+          svg('path', { d: 'M ' + a.x + ' ' + a.y + ' L ' + end.x + ' ' + end.y + ' L ' + b.x + ' ' + b.y, fill: 'none', stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
         }
         makeHead(true);
         if (both) makeHead(false);
@@ -219,7 +219,7 @@
       let length = 0;
       try { length = path.getTotalLength(); } catch {}
       if (!animated || !length || op.dash) {
-        if (op.arrow) addArrow(path, color, op.arrow === 'both');
+        if (op.arrow) addArrow(path, color, op.arrow === 'both', group);
         return true;
       }
       path.setAttribute('stroke-dasharray', String(length + 2));

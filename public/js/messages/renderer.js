@@ -58,7 +58,7 @@ const INLINE_SRC = '(`[^`\\n]+`)|(\\*\\*(?!\\s)[^*\\n]+?(?<!\\s)\\*\\*)|(\\[[^\\
       if ((language === 'whiteboard' || language === 'board') && window.GlitchWhiteboard) {
         try { parent.append(window.GlitchWhiteboard.create(JSON.parse(source))); }
         catch { parent.append(codeBlock(source, 'json')); }
-      } else parent.append(codeBlock(source, language); continue; }
+      } else parent.append(codeBlock(source, language)); continue; }
       if (!line.trim()) { flush(); i++; continue; }
       if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); const h = document.createElement('h' + (m[1].length + 2)); inline(h, m[2]); parent.append(h); i++; continue; }
       if (/^\s*([-*_]\s*){3,}$/.test(line)) { flush(); parent.append(document.createElement('hr')); i++; continue; }

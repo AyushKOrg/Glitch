@@ -229,7 +229,7 @@
       }, runToken);
       path.removeAttribute('stroke-dasharray');
       path.removeAttribute('stroke-dashoffset');
-      if (ok && op.arrow) addArrow(path, color, op.arrow === 'both');
+      if (ok && op.arrow) addArrow(path, color, op.arrow === 'both', group);
       return ok;
     }
 

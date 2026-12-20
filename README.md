@@ -72,6 +72,7 @@ Send the plain code privately to the intended person. Do not paste it into GitHu
 | Cognition | NVIDIA Nemotron 3 Ultra free endpoint through OpenRouter |
 | Web search | Both modes can call `web_search`, powered by Gemini Google Search grounding; time-sensitive requests also trigger a server-side search before the model answers |
 | File reading | Reads PDFs, code, text, DOCX, XLSX/XLS/ODS and other supported formats in the browser |
+| Visual learning | Adds animated, step-by-step whiteboard explanations for maths, graphs, diagrams, and science processes when a visual helps |
 | Cognition code generation | Creates named code files with per-file Download buttons in chat |
 | Flash code-request routing | Detects clear code-writing requests before calling Gemini and offers a one-click switch to Cognition |
 | Chat history | One list per account with date groups, search (Ctrl+K), inline rename, and delete with Undo. Email accounts: saved in this browser's localStorage. Guests: kept only until the tab closes. Each chat remembers its mode. Does not sync across devices. |

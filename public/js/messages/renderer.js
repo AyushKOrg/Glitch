@@ -53,7 +53,12 @@ const INLINE_SRC = '(`[^`\\n]+`)|(\\*\\*(?!\\s)[^*\\n]+?(?<!\\s)\\*\\*)|(\\[[^\\
     const flush = () => { if (!para.length) return; const p = document.createElement('p'); para.forEach((ln, k) => { if (k) p.append(document.createElement('br')); inline(p, ln); }); parent.append(p); para = []; };
     while (i < lines.length) {
       const line = lines[i];
-      if ((m = line.match(/^\s*```\s*([\w+#.-]*)/))) { flush(); const buf = []; i++; while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) buf.push(lines[i++]); i++; parent.append(codeBlock(buf.join('\n'), m[1])); continue; }
+      if ((m = line.match(/^\s*```\s*([\w+#.-]*)/))) { flush(); const buf = []; i++; while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) buf.push(lines[i++]); i++; const source = buf.join('\n');
+      const language = String(m[1] || '').toLowerCase();
+      if ((language === 'whiteboard' || language === 'board') && window.GlitchWhiteboard) {
+        try { parent.append(window.GlitchWhiteboard.create(JSON.parse(source))); }
+        catch { parent.append(codeBlock(source, 'json')); }
+      } else parent.append(codeBlock(source, language); continue; }
       if (!line.trim()) { flush(); i++; continue; }
       if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); const h = document.createElement('h' + (m[1].length + 2)); inline(h, m[2]); parent.append(h); i++; continue; }
       if (/^\s*([-*_]\s*){3,}$/.test(line)) { flush(); parent.append(document.createElement('hr')); i++; continue; }

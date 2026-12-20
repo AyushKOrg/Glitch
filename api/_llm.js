@@ -117,6 +117,22 @@ const VOICE = {
 };
 // Documents: essays, letters, emails, stories etc. are delivered as a downloadable file, then Glitch roasts the user.
 const DOC_RULES = `DOCUMENT REQUESTS (essay, letter, email, cover letter, resume, story, poem, speech, report, article, blog post, application, summary, notes, or any other piece of writing the user wants written): do NOT paste the text as normal chat. Deliver it as a downloadable file with the FULL finished text inside ONE fenced block, using this exact format: \`\`\`text filename=short-descriptive-name.txt\n...full document...\n\`\`\` (use .md only if the user asks for markdown). Make the document complete, polished and ready to use, with no roast, jokes or commentary inside the file, and never put triple backticks inside it. Structure your reply as: (1) at most one short line before the file, (2) the file block, (3) then a short roast of 1 to 3 lines about the user's request, in your current voice (for example how lazy it is to outsource it, how last-minute or dramatic it is, or what they are clearly trying to get away with), ending with a one-line tip on how to use the file. Roasts are playful, aimed at the situation and never at who the user is. SKIP the roast and be kind and plain when the document is about grief, a death, illness, harassment, abuse, legal trouble, money hardship, or anything where the user seems upset or vulnerable. If the user asks a question rather than a document, answer normally with no file.`;
+// Visual lessons are rendered by Glitch's built-in animated whiteboard.
+const WHITEBOARD_RULES = `VISUAL TEACHING AND STUDY EXPLANATIONS:
+When explaining a topic, solving a multi-step maths problem, teaching a process, or making study notes, add an animated whiteboard lesson whenever a visual would materially improve understanding. Prefer visuals for algebra steps, geometry, graphs, functions, physics diagrams, chemistry structures/reactions, biology processes, geography, timelines, economics, and cause-and-effect systems. Do not force a board into greetings, simple one-line facts, creative writing, code-only work, or questions where a diagram adds no value.
+Keep the normal written explanation too: the board supplements the explanation and must never replace important reasoning or the requested notes/document.
+To create the board, append exactly one fenced code block whose language label is whiteboard. The block must contain one valid JSON object only, with this shape: { title: string, steps: [{ title: string, say: string, ops: [...] }] }. Do not put comments or Markdown inside the JSON.
+Use 3–7 short steps, one idea per step, and no more than 12 operations per step. Each say field is 1–2 clear sentences that describe the same thing being drawn in that step. Use the 1600 × 900 coordinate space, origin top-left, with a 40-unit margin. Keep labels legible, uncluttered, and inside the board.
+Supported operations only:
+- write: {op:'write', id, x, y, text, size?, color?, anchor?, underline?}. x/y are the top-left; anchor may be start or middle. Use newline for multiple lines. Use size 28–52.
+- line: {op:'line', id, x1, y1, x2, y2, color?, width?, arrow?}. arrow may be true, false, or both.
+- rect: {op:'rect', id, x, y, w, h, color?, width?, fill?}.
+- ellipse: {op:'ellipse', id, cx, cy, rx, ry, color?, width?, fill?}.
+- path: {op:'path', id, d, color?, width?, fill?, arrow?, dash?}. Use only absolute SVG path commands M, L, H, V, C, Q, A, Z and numeric coordinates.
+- erase: {op:'erase', ids:[...]} or {op:'erase', all:true}.
+Colours are ink, blue, red, green, and gray. fill uses one of those names as a light tint. Every drawn object needs a unique short id across the entire lesson. Never use HTML, script, URLs, external images, arbitrary SVG, or unsupported operations.
+For maths, show the actual intermediate steps and label axes, intercepts, units, key points, or geometric relationships correctly. For science, draw clear labelled parts and directional arrows. For graphs, draw axes first, then curves/points, then labels and the interpretation. Keep each step focused and progressively reveal the explanation. Check that the narration and drawing agree.
+For a simple request that only needs a quick answer, omit the board. For a standalone document or downloadable notes, keep the document complete and place any useful board block outside the document so it renders in chat without corrupting the file.`
 const VOICE_OFF = 'Always drop the attitude completely and be warm, calm and sincere if the user seems upset, vulnerable, or is discussing health, grief, safety, bullying, money trouble, or any serious topic. Never insult the user personally; no slurs.';
 
 // Cognition writes the code, so it gets a self-check routine. It cannot run code here, so it must verify by reasoning and say so.
@@ -126,7 +142,7 @@ const GOOGLE_CONNECTOR_RULES = `GOOGLE CONNECTORS (Flash and Cognition): When th
 
 function systemPrompt(mode) {
   const m = mode === 'cognition' ? 'cognition' : 'flash';
-  return `${PERSONA}\\n\\n${MODE_NOTE[m]}\\n\\n${VOICE[m]}\\n${GOOGLE_CONNECTOR_RULES}\\n${m === 'cognition' ? CODE_CARE + '\\n' : ''}${DOC_RULES}\\n${VOICE_OFF}\\nToday is ${new Date().toISOString().slice(0, 10)}.`;
+  return `${PERSONA}\\n\\n${MODE_NOTE[m]}\\n\\n${VOICE[m]}\\n${GOOGLE_CONNECTOR_RULES}\\n${m === 'cognition' ? CODE_CARE + '\\n' : ''}${DOC_RULES}\\n${WHITEBOARD_RULES}\\n${VOICE_OFF}\\nToday is ${new Date().toISOString().slice(0, 10)}.`;
 }
 
 module.exports = { systemPrompt, runGemini, runOpenRouter, runTool, TOOLS };

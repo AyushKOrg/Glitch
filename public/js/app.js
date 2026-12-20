@@ -473,7 +473,6 @@
         ).join('\n\n');
       } catch {}
     }
-    actionText = String(actionText).replace(new RegExp('\\x60\\x60\\x60(?:whiteboard|board)\\s*\\n[\\s\\S]*?\\x60\\x60\\x60', 'gi'), '').trim();
     const el = document.createElement('div');
     document.body.classList.remove('empty');
     el.className = 'msg ' + role;
